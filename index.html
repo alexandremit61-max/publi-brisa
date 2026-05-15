@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>publi-brisa | Dashboard IA</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .page-content { display: none; }
+        .page-content.active { display: block; }
+        .map-container { width: 100%; height: 75vh; border-radius: 8px; border: 1px solid #222; }
+    </style>
+</head>
+<body>
+    <div class="container" id="main-container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="logo-area">
+                <img src="assets/img/logo-animado.gif.png" alt="Brisanet" class="logo-animada">
+            </div>
+            <nav class="menu" style="flex-grow: 1;">
+                <button class="nav-item active" onclick="showPage('dashboard')"><i class="fas fa-desktop"></i> <span>DASHBOARDS</span></button>
+                <button class="nav-item" onclick="showPage('fibra')"><i class="fas fa-project-diagram"></i> <span>FIBRA</span></button>
+                <button class="nav-item" onclick="showPage('metro')"><i class="fas fa-city"></i> <span>METRO</span></button>
+                <button class="nav-item" onclick="showPage('dwdm')"><i class="fas fa-share-alt"></i> <span>DWDM</span></button>
+                <button class="nav-item" onclick="showPage('5g')"><i class="fas fa-broadcast-tower"></i> <span>SITES 5G</span></button>
+            </nav>
+            <nav class="menu-footer">
+                <button class="nav-item" onclick="showPage('settings')"><i class="fas fa-cog"></i> <span>SETTINGS</span></button>
+            </nav>
+        </aside>
+
+        <!-- CONTEÚDO PRINCIPAL -->
+        <main class="content">
+            <header class="brisa-header">
+                <div class="header-left">
+                    <button onclick="toggleSidebar()" style="background:transparent; border:none; color:white; cursor:pointer; margin-right: 15px;">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h2 id="page-title" style="font-size: 16px; letter-spacing: 1px; text-transform: uppercase;">DASHBOARDS</h2>
+                </div>
+                <div class="header-right" style="display: flex; align-items: center; gap: 20px;">
+                    <button onclick="toggleTheme()" style="background:none; border:none; color:white; cursor:pointer; font-size: 18px;">
+                        <i class="fas fa-adjust"></i>
+                    </button>
+                    <span style="font-size: 12px; color: #aaa; margin-left: 10px;">Operador: <strong>admin</strong></span>
+                    <button onclick="alert('Logout realizado!')" style="background: #FF4500; border:none; color:white; padding: 5px 12px; border-radius: 4px; cursor:pointer; font-size: 11px; margin-left: 10px;">SAIR</button>
+                </div>
+            </header>
+
+            <div class="view-area" id="view-area">
+                <!-- Seção Dashboard -->
+                <section id="dashboard" class="page-content active">
+                    <div class="kpi-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px;">
+                        <div class="kpi-card"><span>Total de Redes</span> <strong style="font-size: 24px;">176</strong></div>
+                        <div class="kpi-card"><span>Redes Estáveis</span> <strong style="font-size: 24px; color: #00ff9d;">100</strong></div>
+                        <div class="kpi-card"><span>Redes em Alerta</span> <strong style="font-size: 24px; color: #ffae00;">1</strong></div>
+                        <div class="kpi-card"><span>Crítico</span> <strong style="font-size: 24px; color: #ff3131;">0</strong></div>
+                    </div>
+                    
+                    <div class="dashboard-main-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div class="chart-container">
+                            <h5 style="color: var(--brisa-orange); margin-bottom: 15px; font-size: 12px; text-transform: uppercase;">Status Geral de Sites</h5>
+                            <canvas id="chartPizza" style="max-height: 250px;"></canvas>
+                        </div>
+                        <div class="chart-container">
+                            <h5 style="color: var(--brisa-orange); margin-bottom: 15px; font-size: 12px; text-transform: uppercase;">Latência e Performance</h5>
+                            <canvas id="chartLinha" style="max-height: 250px;"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="fibra" class="page-content"><div id="map-fibra" class="map-container"></div></section>
+                <section id="metro" class="page-content"><div id="map-metro" class="map-container"></div></section>
+                <section id="dwdm" class="page-content"><div id="map-dwdm" class="map-container"></div></section>
+                <section id="5g" class="page-content"><div id="map-5g" class="map-container"></div></section>
+                <section id="settings" class="page-content"><h3 style="padding:20px;">Configurações do Sistema</h3></section>
+            </div>
+        </main>
+    </div>
+
+    <!-- ROBÔ IA -->
+    <div class="ai-widget-wrapper" style="z-index: 9999;"><button class="ai-fab" onclick="toggleChatWindow()"><i class="fas fa-robot"></i></button></div>
+
+    <!-- CHAT FLUTUANTE -->
+    <div id="ai-chat-panel" style="display:none; position:fixed; top:100px; right:50px; width:400px; height:600px; background:#0a0a0c; border:1px solid #333; border-radius:12px; z-index:10000; box-shadow: 0 10px 30px rgba(0,0,0,0.5); flex-direction: column;">
+        <div class="ai-header-drag" id="chat-header" style="padding:15px; background:#151515; border-bottom:1px solid #333; cursor:move; display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-weight: bold; color: var(--brisa-orange);">Assistente IA</span>
+            <button onclick="toggleChatWindow()" style="background:none; border:none; color:white; cursor:pointer; font-size: 18px;">&times;</button>
+        </div>
+        <div id="chat-box" style="flex-grow:1; overflow-y:auto; padding:15px; display: flex; flex-direction: column; gap: 10px;"></div>
+        <div style="padding:15px; border-top:1px solid #222; display: flex; gap: 5px;">
+            <button onclick="document.getElementById('file-upload').click()" style="background:#222; border:none; color:white; padding:10px; border-radius:5px;"><i class="fas fa-paperclip"></i></button>
+            <input type="file" id="file-upload" style="display:none">
+            <input type="text" id="chat-input" placeholder="Pergunte algo..." style="flex-grow:1; background:#050b10; border:1px solid #1a3a4a; padding:10px; color:white; border-radius:5px; outline:none;">
+            <button onclick="askIA()" style="background:var(--brisa-orange); border:none; color:white; padding:10px 15px; border-radius:5px;"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+        const panel = document.getElementById('ai-chat-panel');
+        const header = document.getElementById('chat-header');
+        let isDragging = false;
+        header.onmousedown = (e) => {
+            isDragging = true;
+            let shiftX = e.clientX - panel.getBoundingClientRect().left;
+            let shiftY = e.clientY - panel.getBoundingClientRect().top;
+            document.onmousemove = (e) => {
+                if(!isDragging) return;
+                panel.style.left = e.clientX - shiftX + 'px';
+                panel.style.top = e.clientY - shiftY + 'px';
+            };
+            document.onmouseup = () => isDragging = false;
+        };
+    </script>
+</body>
+</html>

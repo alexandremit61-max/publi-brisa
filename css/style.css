@@ -1,0 +1,88 @@
+:root {
+    --brisa-orange: #FF4500;
+    --dark-noc: #050b10;
+    --sidebar-bg: #0a0a0c;
+    --sidebar-width: 260px;
+    --sidebar-collapsed: 70px;
+}
+
+/* --- TEMA CLARO (Apenas para Cards e Tabelas) --- */
+.light-theme-content .kpi-card, 
+.light-theme-content .chart-container,
+.light-theme-content table { 
+    background: #ffffff !important; 
+    border: 1px solid #ddd !important; 
+    color: #333 !important; 
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1) !important; 
+}
+.light-theme-content h5 { color: #555 !important; }
+.light-theme-content th, .light-theme-content td { color: #333 !important; border-bottom: 1px solid #eee !important; }
+
+/* --- ESTRUTURA BASE --- */
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; transition: background 0.3s, color 0.3s; }
+
+body { 
+    background: url('../assets/img/fundo-4k.png') no-repeat center center fixed; 
+    background-size: cover;
+    color: #fff; height: 100vh; overflow: hidden; 
+}
+
+/* Overlay de pontos (Dot Grid) */
+body::before {
+    content: "";
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 20px 20px;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.container { display: flex; height: 100vh; position: relative; z-index: 1; }
+
+/* --- SIDEBAR --- */
+.sidebar { 
+    width: var(--sidebar-width); background: var(--sidebar-bg); 
+    border-right: 1px solid #222; transition: all 0.3s; display: flex; flex-direction: column;
+}
+.sidebar.collapsed { width: var(--sidebar-collapsed); }
+.logo-area { padding: 20px; text-align: center; border-bottom: 1px solid #222; }
+.logo-animada { width: 100px; }
+.collapsed .logo-animada { width: 40px; }
+
+.nav-item { 
+    width: 100%; padding: 18px 25px; border: none; background: transparent; 
+    color: #888; text-align: left; cursor: pointer; display: flex; align-items: center;
+    font-size: 14px; font-weight: 500;
+}
+.nav-item i { margin-right: 25px; width: 20px; text-align: center; font-size: 16px; }
+.nav-item.active { border-left: 4px solid var(--brisa-orange); background: rgba(255,69,0,0.1); color: var(--brisa-orange); }
+.collapsed .nav-item span { display: none; }
+
+/* --- CONTEÚDO --- */
+.content { flex-grow: 1; display: flex; flex-direction: column; overflow: hidden; background: rgba(0,0,0,0.2); }
+.brisa-header { height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 25px; border-bottom: 1px solid #222; background: #0a0a0c; }
+.view-area { flex-grow: 1; padding: 20px; overflow-y: auto; }
+
+/* --- DASHBOARD E CARDS --- */
+.kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
+.kpi-card { background: rgba(13, 22, 29, 0.8); padding: 20px; border-radius: 8px; border: 1px solid #1a1a1f; color: #fff; }
+.chart-container { background: rgba(13, 22, 29, 0.8); padding: 20px; border-radius: 8px; border: 1px solid #1a1a1f; color: #fff; }
+
+/* --- MAPAS --- */
+.map-container { width: 100%; height: 75vh; border-radius: 8px; border: 1px solid #333; background: #050b10; }
+
+/* --- WIDGET IA --- */
+.ai-widget-wrapper { position: fixed; bottom: 20px; right: 20px; z-index: 9999; }
+.ai-fab { width: 60px; height: 60px; border-radius: 50%; background: var(--brisa-orange); color: white; border: none; cursor: pointer; box-shadow: 0 0 15px rgba(255,69,0,0.5); }
+
+#ai-chat-panel { 
+    position: absolute; width: 400px; height: 600px; 
+    background: #0a0a0c !important; border: 1px solid #333 !important; 
+    border-radius: 10px; cursor: default;
+}
+.ai-header-drag { cursor: move; padding: 12px; background: #151515; border-bottom: 1px solid #333; display: flex; justify-content: space-between; align-items: center; }
+
+/* Mensagens */
+.msg { padding: 10px; border-radius: 8px; margin-bottom: 10px; font-size: 13px; }
+.msg.user { background: var(--brisa-orange); align-self: flex-end; color: white; }
+.msg.bot { background: #161e27; border-left: 3px solid var(--brisa-orange); color: #e0e0e0; }
